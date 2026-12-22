@@ -79,8 +79,9 @@ import { useState, useEffect, useRef } from 'react';
 
                             const handleMouseMove = (e) => {
                                 const rect = canvas.getBoundingClientRect();
-                                const x = e.clientX - rect.left;
-                                const y = e.clientY - rect.top;
+                                // The canvas can be shrunk by CSS on small screens, so map CSS pixels to canvas pixels.
+                                const x = (e.clientX - rect.left) * canvas.width / rect.width;
+                                const y = (e.clientY - rect.top) * canvas.height / rect.height;
                                 setCurrentColor(getColorAtPosition(x, y));
                             };
 
