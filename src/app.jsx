@@ -58,6 +58,7 @@ import { useState, useEffect, useRef } from 'react';
                         const rgbToHex = ({r, g, b}) =>
                             `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 
+                        // Draw the wheel once on mount; it never changes, so mouse moves only update state.
                         useEffect(() => {
                             const canvas = canvasRef.current;
                             const ctx = canvas.getContext('2d');
@@ -76,39 +77,32 @@ import { useState, useEffect, useRef } from 'react';
                                     ctx.fill();
                                 }
                             }
+                        }, []);
 
-                            const handleMouseMove = (e) => {
-                                const rect = canvas.getBoundingClientRect();
-                                // The canvas can be shrunk by CSS on small screens, so map CSS pixels to canvas pixels.
-                                const x = (e.clientX - rect.left) * canvas.width / rect.width;
-                                const y = (e.clientY - rect.top) * canvas.height / rect.height;
-                                setCurrentColor(getColorAtPosition(x, y));
-                            };
+                        const handleMouseMove = (e) => {
+                            const canvas = canvasRef.current;
+                            const rect = canvas.getBoundingClientRect();
+                            // The canvas can be shrunk by CSS on small screens, so map CSS pixels to canvas pixels.
+                            const x = (e.clientX - rect.left) * canvas.width / rect.width;
+                            const y = (e.clientY - rect.top) * canvas.height / rect.height;
+                            setCurrentColor(getColorAtPosition(x, y));
+                        };
 
-                            const handleClick = () => {
-                                if (currentColor) {
-                                    navigator.clipboard.writeText(currentColor.hex).then(() => {
-                                        setShowCopied(true);
-                                        setTimeout(() => setShowCopied(false), 2000);
-                                    }).catch(err => console.error('Failed to copy: ', err));
-                                }
-                            };
-
-                            canvas.addEventListener('mousemove', handleMouseMove);
-                            canvas.addEventListener('click', handleClick);
-
-                            return () => {
-                                canvas.removeEventListener('mousemove', handleMouseMove);
-                                canvas.removeEventListener('click', handleClick);
-                            };
-                        }, [currentColor, getColorAtPosition]);
+                        const handleClick = () => {
+                            if (currentColor) {
+                                navigator.clipboard.writeText(currentColor.hex).then(() => {
+                                    setShowCopied(true);
+                                    setTimeout(() => setShowCopied(false), 2000);
+                                }).catch(err => console.error('Failed to copy: ', err));
+                            }
+                        };
 
                         return (
                             <div>
                                 <div className="instructions">
                                     Hover over any color or tap anywhere on the wheel
                                 </div>
-                                <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} />
+                                <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} onMouseMove={handleMouseMove} onClick={handleClick} />
                                 {currentColor && (
                                     <div className="color-info">
                                         <div
